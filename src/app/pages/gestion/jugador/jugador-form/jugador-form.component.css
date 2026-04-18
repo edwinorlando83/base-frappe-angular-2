@@ -1,0 +1,64 @@
+/* Avatar Styles */
+.avatar-xl {
+    transition: all 0.2s ease-in-out;
+    border: 1px solid #e9ecef !important;
+}
+
+.avatar-xl:hover {
+    border-color: #2563eb !important;
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+/* Card Improvements */
+.card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: transparent;
+}
+
+/* Form Styles */
+.form-label {
+    color: #4b5563;
+    margin-bottom: 0.25rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+}
+
+.is-invalid {
+    border-color: #dc3545;
+    background-image: none !important;
+    /* Remove Bootstrap default icon if wanted cleaner look */
+}
+
+/* Sticky Footer */
+.fixed-bottom {
+    box-shadow: 0 -0.5rem 1rem rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .fixed-bottom {
+        padding: 1rem !important;
+        justify-content: space-between !important;
+    }
+
+    .fixed-bottom .d-none {
+        display: none !important;
+    }
+}
+
+/* Padding bottom to avoid overlap with sticky footer */
+.pb-5.mb-5 {
+    padding-bottom: 5rem !important;
+    margin-bottom: 3rem !important;
+}

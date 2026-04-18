@@ -1,0 +1,34 @@
+  login(credentials: LoginRequest): Observable<ApiResponse<LoginResponse> | null> {
+    return this.loading.withLoading(
+      this.frappe.call<LoginResponse>('login', {}, credentials).pipe(
+        tap((response: ApiResponse<LoginResponse>) => {
+          if (response?.data?.token) {
+            const loginData = response.data;
+            this.setToken(loginData.token);
+            
+            const userSession: UserSession = {
+              user: loginData.user,
+              token: loginData.token,
+              refreshToken: loginData.refreshToken,
+              expiresAt: loginData.expiresAt ? new Date(loginData.expiresAt) : new Date(Date.now() + 24 * 60 * 60 * 1000),
+              permissions: loginData.permissions || [],
+              roles: loginData.roles || [],
+              company: loginData.company,
+              companyName: loginData.companyName,
+              currency: loginData.currency,
+              country: loginData.country
+            };
+            
+            this.setUser(userSession);
+            this.currentUserSubject.next(userSession);
+            
+            this.alert.success('Éxito', 'Inicio de sesión exitoso');
+          }
+        }),
+        catchError((error) => {
+          this.alert.error('Error', error.message || 'Error en el inicio de sesión');
+          return of(null);
+        })
+      )
+    );
+  }

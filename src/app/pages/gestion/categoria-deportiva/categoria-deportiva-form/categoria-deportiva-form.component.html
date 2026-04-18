@@ -1,0 +1,226 @@
+<div class="container-fluid py-4 pb-5 mb-5 fade-in">
+
+    <!-- Breadcrumbs & Header -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-transparent p-0 mb-2 small text-muted">
+            <li class="breadcrumb-item"><a [routerLink]="['/dashboard']"
+                    class="text-decoration-none text-muted">Inicio</a></li>
+            <li class="breadcrumb-item"><a [routerLink]="['/gestion/categorias-deportivas']"
+                    class="text-decoration-none text-muted">Categorías</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ isEditMode ? 'Editar' : 'Nueva' }}</li>
+        </ol>
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h3 mb-0 fw-bold text-gray-800">
+                {{ isEditMode ? 'Editar Categoría: ' + form.get('nombre_categoria')?.value : 'Nueva Categoría Deportiva'
+                }}
+            </h1>
+            <button class="btn btn-outline-secondary d-none d-md-flex btn-sm" (click)="cancel()">
+                <i class="bi bi-arrow-left me-1"></i> Volver al listado
+            </button>
+        </div>
+    </nav>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
+
+        <div class="row g-4">
+
+            <!-- Columna Izquierda: Info Principal -->
+            <div class="col-12 col-lg-8">
+
+                <!-- Datos Generales -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                        <h5 class="card-title fw-bold text-primary mb-0"><i
+                                class="bi bi-info-circle me-2"></i>Información General</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Nombre de Categoría
+                                    <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-lg fw-bold"
+                                    formControlName="nombre_categoria" placeholder="Ej: Sub-12 Masculino"
+                                    [class.is-invalid]="form.get('nombre_categoria')?.invalid && (form.get('nombre_categoria')?.touched || submitting)">
+                                <div class="invalid-feedback">El nombre es requerido (mínimo 3 caracteres)</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-muted">Nivel Académico <span
+                                        class="text-danger">*</span></label>
+                                <select class="form-select" formControlName="tipo_categoria"
+                                    [class.is-invalid]="form.get('tipo_categoria')?.invalid && (form.get('tipo_categoria')?.touched || submitting)">
+                                    <option value="EGB">EGB (Educación General Básica)</option>
+                                    <option value="Primaria">Primaria</option>
+                                    <option value="Secundaria">Secundaria</option>
+                                </select>
+                                <div class="invalid-feedback">Seleccione un nivel</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-muted">Sexo / Género <span
+                                        class="text-danger">*</span></label>
+                                <select class="form-select" formControlName="sexo"
+                                    [class.is-invalid]="form.get('sexo')?.invalid && (form.get('sexo')?.touched || submitting)">
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Femenino">Femenino</option>
+                                    <option value="Mixto">Mixto</option>
+                                </select>
+                                <div class="invalid-feedback">Seleccione el género</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">Descripción (Opcional)</label>
+                                <textarea class="form-control" rows="3" formControlName="descripcion"
+                                    placeholder="Detalles adicionales sobre la categoría..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rangos de Edad -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div
+                        class="card-header bg-white border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold text-success mb-0"><i class="bi bi-calendar-range me-2"></i>Rangos
+                            de Edad Permitidos</h5>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">Reglas de
+                            Elegibilidad</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small fw-bold text-muted">Año de Nacimiento (Desde) <span
+                                        class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="bi bi-calendar-event"></i></span>
+                                    <input type="number" class="form-control border-start-0 ps-0"
+                                        formControlName="ano_nacimiento_desde"
+                                        [class.is-invalid]="form.get('ano_nacimiento_desde')?.invalid && (form.get('ano_nacimiento_desde')?.touched || submitting)">
+                                </div>
+                                <div class="form-text small text-muted">Ej: 2010 (Mayor edad permitida)</div>
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small fw-bold text-muted">Año de Nacimiento (Hasta) <span
+                                        class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="bi bi-calendar-check"></i></span>
+                                    <input type="number" class="form-control border-start-0 ps-0"
+                                        formControlName="ano_nacimiento_hasta"
+                                        [class.is-invalid]="form.get('ano_nacimiento_hasta')?.invalid && (form.get('ano_nacimiento_hasta')?.touched || submitting)">
+                                </div>
+                                <div class="form-text small text-muted">Ej: 2012 (Menor edad permitida)</div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mt-3 d-flex align-items-center mb-0" role="alert">
+                            <i class="bi bi-calculator me-2 fs-5 text-primary"></i>
+                            <div class="small text-muted">
+                                Edad calculada:
+                                <strong>{{ (form.get('ano_nacimiento_hasta')?.value || 0) -
+                                    (form.get('ano_nacimiento_desde')?.value || 0) }} años de rango</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Columna Derecha: Configuración Técnica -->
+            <div class="col-12 col-lg-4">
+
+                <!-- Estado -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <label class="form-label small fw-bold text-muted d-block mb-3">Estado de la Categoría</label>
+                        <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="estadoSwitch"
+                                    [checked]="form.get('estado')?.value === 'Activa'"
+                                    (change)="form.get('estado')?.setValue($event.target.checked ? 'Activa' : 'Inactiva')">
+                                <label class="form-check-label fw-bold ms-2" for="estadoSwitch"
+                                    [class.text-success]="form.get('estado')?.value === 'Activa'"
+                                    [class.text-muted]="form.get('estado')?.value !== 'Activa'">
+                                    {{ form.get('estado')?.value }}
+                                </label>
+                            </div>
+                            <i class="bi" [class.bi-check-circle-fill]="form.get('estado')?.value === 'Activa'"
+                                [class.text-success]="form.get('estado')?.value === 'Activa'"
+                                [class.bi-slash-circle]="form.get('estado')?.value !== 'Activa'"
+                                [class.text-muted]="form.get('estado')?.value !== 'Activa'"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración Avanzada -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                        <h5 class="card-title fw-bold text-secondary mb-0"><i class="bi bi-gear me-2"></i>Configuración
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="vstack gap-3">
+                            <div>
+                                <label class="form-label small fw-bold text-muted">Nivel de Orden (Sort Order) <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" formControlName="nivel_orden" min="1"
+                                    [class.is-invalid]="form.get('nivel_orden')?.invalid && (form.get('nivel_orden')?.touched || submitting)">
+                                <div class="form-text small">Use números para ordenar en listas (1=Primero).</div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-bold text-muted">Categorías Superiores Permitidas
+                                    <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control"
+                                    formControlName="categorias_superiores_permitidas" placeholder="Ej: Sub-14, Sub-16"
+                                    [class.is-invalid]="form.get('categorias_superiores_permitidas')?.invalid && (form.get('categorias_superiores_permitidas')?.touched || submitting)">
+                                <div class="form-text small">Separe por comas las categorías donde pueden jugar.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Barra de Acciones Sticky Bottom -->
+        <div class="fixed-bottom bg-white border-top shadow py-3 px-4 d-flex justify-content-between align-items-center animate-slide-up"
+            style="z-index: 1040;">
+            <div class="d-flex align-items-center gap-3">
+                <span
+                    class="badge bg-warning bg-opacity-10 text-warning border border-warning d-none d-md-inline-flex align-items-center px-3 py-2"
+                    *ngIf="isDirty">
+                    <i class="bi bi-pencil-square me-2"></i> Cambios sin guardar
+                </span>
+                <span
+                    class="badge bg-success bg-opacity-10 text-success border border-success d-none d-md-inline-flex align-items-center px-3 py-2"
+                    *ngIf="!isDirty && isEditMode">
+                    <i class="bi bi-check-circle me-2"></i> Guardado
+                </span>
+            </div>
+
+            <div class="d-flex gap-2 w-100 w-md-auto justify-content-end">
+                <button type="button" class="btn btn-light border d-none d-sm-inline-block" (click)="cancel()">
+                    Cancelar
+                </button>
+
+                <button type="button" class="btn btn-outline-primary" (click)="onSubmit(true)" *ngIf="!isEditMode"
+                    [disabled]="submitting">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    <span class="d-none d-sm-inline">Guardar y Nuevo</span>
+                    <span class="d-inline d-sm-none">+ Nuevo</span>
+                </button>
+
+                <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm"
+                    [disabled]="submitting || (form.invalid && form.touched)">
+                    <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status"
+                        aria-hidden="true"></span>
+                    <i class="bi bi-save me-1" *ngIf="!submitting"></i>
+                    {{ isEditMode ? 'Actualizar Categoría' : 'Guardar Categoría' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

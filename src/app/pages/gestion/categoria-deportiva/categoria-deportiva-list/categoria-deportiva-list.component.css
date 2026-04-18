@@ -1,0 +1,95 @@
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Card Styles */
+.card-hover {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+
+/* Table Styles */
+.table-hover tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+    /* User primary color approx */
+}
+
+/* Avatar */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+}
+
+.avatar-md {
+    width: 48px;
+    height: 48px;
+    font-size: 1.2rem;
+}
+
+/* Toolbar */
+.input-group-text {
+    background-color: transparent;
+}
+
+/* Pagination Customization */
+::ng-deep .pagination-rounded .page-item .page-link {
+    border-radius: 50%;
+    margin: 0 3px;
+    border: none;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+::ng-deep .pagination-rounded .page-item.active .page-link {
+    background-color: #2563eb;
+    /* Primary */
+    color: white;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+
+::ng-deep .pagination-rounded .page-item.disabled .page-link {
+    background-color: transparent;
+    color: #dee2e6;
+}
+
+/* Spin animation for refresh */
+@keyframes spin {
+    100% {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 576px) {
+    .btn-group {
+        display: none;
+        /* Hide view toggle on strict mobile if wanted, or keep logic */
+    }
+}

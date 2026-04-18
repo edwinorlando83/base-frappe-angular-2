@@ -1,0 +1,280 @@
+<div class="container-fluid py-4">
+    <!-- Encabezado de Pantalla -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Categorías Deportivas</h1>
+            <p class="text-muted small mb-0">Gestión de categorías y niveles competitivos</p>
+        </div>
+        <button class="btn btn-primary d-flex align-items-center gap-2 shadow-sm" (click)="goToCreate()">
+            <i class="bi bi-plus-lg"></i>
+            <span class="d-none d-sm-inline">Nueva Categoría</span>
+        </button>
+    </div>
+
+    <!-- Barra de Herramientas -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="row g-3 align-items-center">
+                <!-- Buscador -->
+                <div class="col-12 col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0 bg-light"
+                            placeholder="Buscar categoría..." [(ngModel)]="searchTerm" (input)="onSearch(searchTerm)">
+                        <button *ngIf="searchTerm" class="btn btn-link text-muted"
+                            (click)="searchTerm = ''; onSearch('')">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros y Acciones -->
+                <div class="col-12 col-md-8 d-flex gap-2 justify-content-md-end overflow-auto pb-2 pb-md-0">
+                    <!-- View Toggle -->
+                    <div class="btn-group d-none d-md-inline-flex">
+                        <button class="btn btn-outline-secondary" [class.active]="viewMode === 'table'"
+                            (click)="toggleView('table')" ngbTooltip="Vista Tabla">
+                            <i class="bi bi-table"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary" [class.active]="viewMode === 'cards'"
+                            (click)="toggleView('cards')" ngbTooltip="Vista Tarjetas">
+                            <i class="bi bi-grid-fill"></i>
+                        </button>
+                    </div>
+
+                    <!-- Export -->
+                    <button class="btn btn-outline-secondary" (click)="exportToCSV()" ngbTooltip="Exportar a CSV">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Exportar CSV
+                    </button>
+
+                    <!-- Refresh -->
+                    <button class="btn btn-outline-secondary" (click)="loadData()" ngbTooltip="Recargar datos">
+                        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bulk Actions Bar (Visible when items selected) -->
+            <div *ngIf="selectedRows.size > 0"
+                class="mt-3 p-2 bg-light rounded d-flex align-items-center justify-content-between animate-fade-in">
+                <span class="fw-bold text-primary ms-2">{{ selectedRows.size }} seleccionados</span>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
+                        (click)="deleteSelected()">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                        (click)="exportToCSV()">
+                        <i class="bi bi-envelope-arrow-down"></i> Exportar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading && !categorias.length" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="text-muted mt-2">Cargando categorías...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="alert alert-danger d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+        <div>{{ error }}</div>
+        <button class="btn btn-sm btn-outline-danger ms-auto" (click)="loadData()">Reintentar</button>
+    </div>
+
+    <!-- No Results State -->
+    <div *ngIf="!loading && categorias.length === 0 && !error" class="text-center py-5">
+        <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+            <i class="bi bi-search fs-1 text-muted opacity-50"></i>
+        </div>
+        <h5 class="text-muted">No se encontraron categorías</h5>
+        <p class="text-muted small">Intente ajustar los filtros o cree una nueva categoría.</p>
+        <button class="btn btn-primary mt-2" (click)="goToCreate()">
+            <i class="bi bi-plus-lg me-1"></i> Crear Categoría
+        </button>
+    </div>
+
+    <!-- Data Content -->
+    <div *ngIf="!loading && categorias.length > 0">
+
+        <!-- Table View -->
+        <div *ngIf="viewMode === 'table'" class="card border-0 shadow-sm overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 40px;" class="text-center">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" [checked]="allSelected"
+                                        (change)="toggleSelectAll()">
+                                </div>
+                            </th>
+                            <th (click)="onSort('nombre_categoria')" class="cursor-pointer">
+                                Categoría
+                                <i class="bi"
+                                    [class.bi-arrow-up]="sortField === 'nombre_categoria' && sortOrder === 'asc'"
+                                    [class.bi-arrow-down]="sortField === 'nombre_categoria' && sortOrder === 'desc'"
+                                    [class.text-muted]="sortField !== 'nombre_categoria'"></i>
+                            </th>
+                            <th (click)="onSort('tipo_categoria')" class="cursor-pointer">
+                                Tipo
+                                <i class="bi"
+                                    [class.bi-arrow-up]="sortField === 'tipo_categoria' && sortOrder === 'asc'"
+                                    [class.bi-arrow-down]="sortField === 'tipo_categoria' && sortOrder === 'desc'"
+                                    [class.text-muted]="sortField !== 'tipo_categoria'"></i>
+                            </th>
+                            <th class="d-none d-md-table-cell">Año Nacimiento</th>
+                            <th class="d-none d-lg-table-cell">Orden</th>
+                            <th (click)="onSort('estado')" class="cursor-pointer text-center">
+                                Estado
+                                <i class="bi" [class.bi-arrow-up]="sortField === 'estado' && sortOrder === 'asc'"
+                                    [class.bi-arrow-down]="sortField === 'estado' && sortOrder === 'desc'"
+                                    [class.text-muted]="sortField !== 'estado'"></i>
+                            </th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of categorias" [class.table-active]="isSelected(item.name)">
+                            <td class="text-center">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" [checked]="isSelected(item.name)"
+                                        (change)="toggleSelection(item.name)">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div
+                                        class="avatar-sm bg-primary bg-opacity-10 text-primary rounded-circle me-3 d-flex align-items-center justify-content-center fw-bold">
+                                        {{ item.nombre_categoria.substring(0, 1) }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold text-dark">{{ item.nombre_categoria }}</h6>
+                                        <small class="text-muted d-block d-md-none">{{ item.tipo_categoria }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">{{ item.tipo_categoria }}</span>
+                            </td>
+                            <td class="d-none d-md-table-cell text-muted">
+                                {{ item.ano_nacimiento_desde }} - {{ item.ano_nacimiento_hasta }}
+                            </td>
+                            <td class="d-none d-lg-table-cell text-muted">
+                                {{ item.nivel_orden }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill"
+                                    [ngClass]="item.estado === 'Activa' ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
+                                    {{ item.estado }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-icon btn-ghost-secondary"
+                                        (click)="goToView(item.name)" ngbTooltip="Ver">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-icon btn-ghost-primary" (click)="goToEdit(item.name)"
+                                        ngbTooltip="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-icon btn-ghost-danger" (click)="deleteItem(item)"
+                                        ngbTooltip="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cards View (Mobile/Tablet) -->
+        <div *ngIf="viewMode === 'cards'" class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3" *ngFor="let item of categorias">
+                <div class="card h-100 border-0 shadow-sm card-hover position-relative"
+                    [class.border-primary]="isSelected(item.name)" [class.bg-light]="isSelected(item.name)">
+
+                    <!-- Selection Checkbox (Mobile Long Press Logic Simulation) -->
+                    <div class="position-absolute top-0 end-0 p-2">
+                        <div class="form-check">
+                            <input class="form-check-input shadow-sm" type="checkbox" [checked]="isSelected(item.name)"
+                                (change)="toggleSelection(item.name)">
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                         
+                            <div class="flex-grow-1 overflow-hidden">
+                                <h6 class="card-title text-truncate mb-1 fw-bold">{{ item.nombre_categoria }}</h6>
+                                <p class="card-subtitle text-muted small">{{ item.tipo_categoria }}</p>
+                            </div>
+                        </div>
+
+                        <div class="card-details small text-muted mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><i class="bi bi-calendar-event me-2"></i>Años:</span>
+                                <span class="fw-medium text-dark">{{ item.ano_nacimiento_desde }} - {{
+                                    item.ano_nacimiento_hasta }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><i class="bi bi-sort-numeric-down me-2"></i>Orden:</span>
+                                <span class="fw-medium text-dark">{{ item.nivel_orden }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><i class="bi bi-activity me-2"></i>Estado:</span>
+                                <span class="badge rounded-pill"
+                                    [ngClass]="item.estado === 'Activa' ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
+                                    {{ item.estado }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-auto pt-3 border-top">
+                            <button class="btn btn-sm btn-light flex-fill" (click)="goToView(item.name)">
+                                <i class="bi bi-eye text-muted"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light flex-fill" (click)="goToEdit(item.name)">
+                                <i class="bi bi-pencil text-primary"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light flex-fill" (click)="deleteItem(item)">
+                                <i class="bi bi-trash text-danger"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load More Button (Mobile Only) -->
+            <div class="col-12 text-center mt-3 d-md-none" *ngIf="categorias.length < totalRegistros">
+                <button class="btn btn-outline-primary rounded-pill px-4" (click)="page = page + 1; loadData()">
+                    Cargar más resultados <i class="bi bi-chevron-down ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Paginator (Desktop/Tablet) -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top d-none d-md-flex">
+            <div class="text-muted small">
+                Mostrando <span class="fw-bold">{{ (page - 1) * pageSize + 1 }}</span> a
+                <span class="fw-bold">{{ (page * pageSize) > totalRegistros ? totalRegistros : (page * pageSize)
+                    }}</span>
+                de <span class="fw-bold">{{ totalRegistros }}</span> registros
+            </div>
+            <ngb-pagination [(page)]="page" [pageSize]="pageSize" [collectionSize]="totalRegistros"
+                (pageChange)="onPageChange($event)" [maxSize]="5" [rotate]="true" [ellipses]="false"
+                [boundaryLinks]="true" class="pagination-rounded">
+            </ngb-pagination>
+        </div>
+    </div>
+</div>

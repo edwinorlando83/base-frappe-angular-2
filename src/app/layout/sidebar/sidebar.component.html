@@ -1,0 +1,50 @@
+<div class="sidebar-container" [class.open]="isSidebarOpen">
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <span class="brand-name">Mi App</span>
+    </div>
+  </div>
+
+  <div class="sidebar-content">
+    <div class="menu-section">
+      <span class="section-label">Menú</span>
+      <ul class="menu-list">
+        <li class="menu-item" *ngFor="let item of menuItems">
+          <a *ngIf="!item.children?.length" [routerLink]="item.route" class="menu-link" routerLinkActive="active"
+            [routerLinkActiveOptions]="{exact: true}" (click)="closeSidebar()">
+            <span class="menu-label">{{ item.label }}</span>
+          </a>
+
+          <div *ngIf="item.children && item.children.length > 0" class="menu-group">
+            <button class="menu-button" (click)="toggle(item)">
+              <span class="menu-label">{{ item.label }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.rotated]="item.expanded">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <ul class="submenu-list" [class.expanded]="item.expanded">
+              <li class="submenu-item" *ngFor="let child of item.children">
+                <a [routerLink]="child.route" class="submenu-link" routerLinkActive="active" (click)="closeSidebar()">
+                  {{ child.label }}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">U</div>
+      <div class="user-details">
+        <span class="user-name">Usuario</span>
+        <span class="user-role">Administrador</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-backdrop" [class.visible]="isSidebarOpen && isMobile()" (click)="closeSidebar()"></div>

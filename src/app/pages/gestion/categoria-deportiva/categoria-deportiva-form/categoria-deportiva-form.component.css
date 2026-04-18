@@ -1,0 +1,85 @@
+/* Animations */
+.fade-in {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* Form Styles */
+.form-label {
+    letter-spacing: 0.02em;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: #dc3545;
+    box-shadow: none;
+    background-image: none !important;
+    /* Cleaner look without bootstrap icon */
+}
+
+/* Card Styles */
+.card {
+    border-radius: 0.75rem;
+    transition: box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.card-header {
+    border-bottom: none;
+    background-color: transparent;
+}
+
+/* Sticky Footer */
+.fixed-bottom {
+    border-top: 1px solid #e5e7eb;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+/* Specific spacing */
+.pb-5.mb-5 {
+    padding-bottom: 5rem !important;
+    margin-bottom: 3rem !important;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 576px) {
+    .fixed-bottom {
+        padding: 1rem !important;
+        gap: 0.5rem;
+    }
+}

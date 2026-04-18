@@ -1,0 +1,84 @@
+<div class="modal-header border-bottom-0 pb-0">
+    <h5 class="modal-title fw-bold" id="modal-basic-title">{{ isEditMode ? 'Editar Usuario' : 'Nuevo Usuario' }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss('Cross click')"></button>
+</div>
+<div class="modal-body pt-4">
+    <form #userForm="ngForm">
+        <div class="row g-3">
+            <!-- Avatar Placeholder (Visual only) -->
+            <div class="col-12 text-center mb-2">
+                <div class="position-relative d-inline-block">
+                    <img [src]="'https://ui-avatars.com/api/?name=' + (user.first_name || 'U') + '&size=100&background=random'"
+                        class="rounded-circle border border-3 border-light shadow-sm" width="80" height="80">
+                    <button type="button"
+                        class="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0 p-1"
+                        style="width: 24px; height: 24px;">
+                        <i class="fas fa-camera" style="font-size: 0.7rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="firstName" class="form-label small fw-bold text-muted">Nombre</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="far fa-user"></i></span>
+                    <input type="text" class="form-control border-start-0" id="firstName" [(ngModel)]="user.first_name"
+                        name="firstName" required placeholder="Ej. Juan">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label for="lastName" class="form-label small fw-bold text-muted">Apellido</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="far fa-user"></i></span>
+                    <input type="text" class="form-control border-start-0" id="lastName" [(ngModel)]="user.last_name"
+                        name="lastName" placeholder="Ej. Pérez">
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label for="email" class="form-label small fw-bold text-muted">Correo Electrónico</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="far fa-envelope"></i></span>
+                    <input type="email" class="form-control border-start-0" id="email" [(ngModel)]="user.email"
+                        name="email" required placeholder="juan.perez@empresa.com" [disabled]="isEditMode">
+                </div>
+                <div *ngIf="isEditMode" class="form-text small"><i class="fas fa-info-circle me-1"></i>El correo es el
+                    identificador único y no se puede cambiar.</div>
+            </div>
+
+            <div class="col-12" *ngIf="!isEditMode">
+                <label for="password" class="form-label small fw-bold text-muted">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock"></i></span>
+                    <input type="password" class="form-control border-start-0" id="password" [(ngModel)]="user.password"
+                        name="password" required placeholder="••••••••">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="role" class="form-label small fw-bold text-muted">Rol</label>
+                <select class="form-select" id="role" [(ngModel)]="user.user_type" name="role">
+                    <option value="System User">Usuario del Sistema</option>
+                    <option value="Website User">Usuario Web</option>
+                    <option value="System Manager">Administrador</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="enabled" [(ngModel)]="user.enabled"
+                        name="enabled">
+                    <label class="form-check-label fw-semibold" for="enabled">Usuario Activo</label>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+    <button type="button" class="btn btn-light px-4" (click)="activeModal.dismiss('Cancel click')">Cancelar</button>
+    <button type="button" class="btn btn-primary px-4 shadow-sm" (click)="save()"
+        [disabled]="!userForm.form.valid || isLoading">
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        {{ isEditMode ? 'Actualizar' : 'Guardar' }}
+    </button>
+</div>
